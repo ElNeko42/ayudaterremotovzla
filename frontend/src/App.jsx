@@ -3,7 +3,6 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import SolicitarAyuda from './pages/SolicitarAyuda';
-import Edificios from './pages/Edificios';
 import Voluntarios from './pages/Voluntarios';
 import Login from './pages/Login';
 import Admin from './pages/Admin';
@@ -19,7 +18,6 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/solicitar" element={<SolicitarAyuda />} />
             <Route path="/mapa" element={<Mapa />} />
-            <Route path="/edificios" element={<Edificios />} />
             <Route path="/voluntarios" element={<Voluntarios />} />
             <Route path="/login" element={<Login />} />
             <Route path="/admin" element={<Admin />} />

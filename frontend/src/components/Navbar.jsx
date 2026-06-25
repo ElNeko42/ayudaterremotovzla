@@ -7,7 +7,6 @@ const links = [
   { to: '/', label: 'Inicio' },
   { to: '/solicitar', label: 'Pedir Ayuda' },
   { to: '/mapa', label: '🗺️ Mapa' },
-  { to: '/edificios', label: 'Edificios' },
   { to: '/voluntarios', label: 'Voluntarios' },
 ];
 

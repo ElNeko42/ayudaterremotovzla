@@ -31,18 +31,14 @@ export default function Home() {
           <Link to="/solicitar" className="bg-yellow-400 text-gray-900 font-bold px-6 py-3 rounded-xl text-sm hover:bg-yellow-300 transition-colors">
             🙏 Necesito Ayuda
           </Link>
-          <Link to="/edificios" className="bg-white text-red-700 font-bold px-6 py-3 rounded-xl text-sm hover:bg-red-50 transition-colors">
-            🏚️ Reportar Edificio
-          </Link>
         </div>
       </div>
 
       {/* Stats */}
       {!loading && stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        <div className="grid grid-cols-3 gap-3 mb-5">
           <StatCard icon="🆘" label="Solicitudes críticas"  value={stats.solicitudes?.criticas}   color="text-red-600" />
           <StatCard icon="📋" label="Pendientes"            value={stats.solicitudes?.pendientes}  color="text-orange-600" />
-          <StatCard icon="🏚️" label="Edificios caídos"      value={stats.edificios?.derrumbados}   color="text-red-600" />
           <StatCard icon="✅" label="Atendidas"             value={stats.solicitudes?.atendidas}   color="text-green-600" />
         </div>
       )}

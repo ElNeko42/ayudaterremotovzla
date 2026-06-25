@@ -166,7 +166,4 @@ INSERT INTO zonas (nombre, estado, municipio, nivel_afectacion) VALUES
     ('Guarenas', 'Miranda', 'Plaza', 'medio')
 ON CONFLICT DO NOTHING;
 
--- Admin por defecto (password: Admin2024!)
-INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES
-    ('Administrador', 'admin@ayudaterremotovzla.com', '$2b$10$rOQ4vQl5zQl9zQl9zQl9zOCLRjpbKp9oF3VqCRBv3QJJ2lFHQ4Ue2', 'superadmin')
-ON CONFLICT DO NOTHING;
+

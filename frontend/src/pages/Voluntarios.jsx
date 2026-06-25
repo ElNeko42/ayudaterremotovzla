@@ -36,19 +36,6 @@ export default function Voluntarios() {
           </div>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <span className="text-2xl">🏚️</span>
-            <div>
-              <div className="font-semibold text-blue-800 mb-1">Reporta edificios dañados</div>
-              <p className="text-blue-700 text-sm mb-2">Si conoces el estado de alguna edificación, repórtala para que los equipos de rescate tengan información actualizada.</p>
-              <Link to="/edificios" className="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
-                Reportar edificio →
-              </Link>
-            </div>
-          </div>
-        </div>
-
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
           <div className="flex items-start gap-3">
             <span className="text-2xl">🙏</span>
