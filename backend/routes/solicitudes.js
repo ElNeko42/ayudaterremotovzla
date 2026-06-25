@@ -20,6 +20,22 @@ router.post('/', async (req, res) => {
   }
 });
 
+// Mapa público (incluye nombre y teléfono para poder contactar al solicitante)
+router.get('/publico/mapa', async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, tipo, prioridad, estado, descripcion, nombre_solicitante, telefono, lat, lng, creado_en
+       FROM solicitudes
+       WHERE lat IS NOT NULL AND lng IS NOT NULL AND estado != 'cancelada'
+       ORDER BY creado_en DESC
+       LIMIT 300`
+    );
+    res.json(rows);
+  } catch {
+    res.status(500).json({ error: 'Error al obtener solicitudes' });
+  }
+});
+
 // Listar solicitudes (admin)
 router.get('/', auth, async (req, res) => {
   try {

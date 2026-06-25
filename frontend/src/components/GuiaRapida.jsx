@@ -61,7 +61,7 @@ export default function GuiaRapida() {
           </div>
           <p className="text-xs text-gray-500">Acciones esenciales en las primeras horas. Compártelas con tus vecinos, familiares y grupos de chat.</p>
         </div>
-        <span className="text-xs text-gray-400 shrink-0 ml-2">Fuente: Operación Todos con VZLA</span>
+        <span className="text-xs text-gray-400 shrink-0 ml-2"></span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -56,34 +56,25 @@ function FitBounds({ points }) {
   return null;
 }
 
-const DEMO_SOLICITUDES = [
-  { id: 'd1', tipo: 'rescate',      lat: 10.4960, lng: -66.8800, nombre_solicitante: 'Demo', descripcion: 'Personas atrapadas (demo)', prioridad: 'critica',  estado: 'pendiente' },
-  { id: 'd2', tipo: 'alimentos',    lat: 10.4806, lng: -66.9036, nombre_solicitante: 'Demo', descripcion: 'Familia sin alimentos (demo)', prioridad: 'alta',  estado: 'pendiente' },
-  { id: 'd3', tipo: 'agua',         lat: 10.4700, lng: -66.8700, nombre_solicitante: 'Demo', descripcion: 'Sin agua potable (demo)',  prioridad: 'alta',      estado: 'pendiente' },
-  { id: 'd4', tipo: 'medicamentos', lat: 10.5050, lng: -66.9200, nombre_solicitante: 'Demo', descripcion: 'Medicamentos urgentes (demo)', prioridad: 'alta', estado: 'pendiente' },
-];
-const DEMO_EDIFICIOS = [
-  { id: 'e1', nombre: 'Edificio Centro (demo)', estado: 'derrumbado',   lat: 10.4880, lng: -66.8900, direccion: 'Centro, Caracas',  personas_atrapadas: 3 },
-  { id: 'e2', nombre: 'Res. La Guaira (demo)',  estado: 'dañado_grave', lat: 10.5100, lng: -67.0000, direccion: 'La Guaira',        personas_atrapadas: 0 },
-];
-
 export function MapaWidget({ height = 400 }) {
   const [solicitudes, setSolicitudes] = useState([]);
   const [edificios,   setEdificios]   = useState([]);
   const [filtro,      setFiltro]      = useState('todo');
   const [showLeyenda, setShowLeyenda] = useState(false);
+  const [cargado,     setCargado]     = useState(false);
 
   useEffect(() => {
-    Promise.all([api.get('/solicitudes?limit=200'), api.get('/edificios')])
+    Promise.all([api.get('/solicitudes/publico/mapa'), api.get('/edificios')])
       .then(([s, e]) => {
-        setSolicitudes((s.data.solicitudes || []).filter(x => x.lat && x.lng));
-        setEdificios(e.data.filter(x => x.lat && x.lng));
-      }).catch(() => {});
+        setSolicitudes((s.data || []).filter(x => x.lat && x.lng));
+        setEdificios((e.data || []).filter(x => x.lat && x.lng));
+      })
+      .catch(() => {})
+      .finally(() => setCargado(true));
   }, []);
 
-  const sols = solicitudes.length ? solicitudes : DEMO_SOLICITUDES;
-  const edifs = edificios.length ? edificios : DEMO_EDIFICIOS;
-  const isDemo = !solicitudes.length && !edificios.length;
+  const sols = solicitudes;
+  const edifs = edificios;
 
   const allPoints = [
     ...sols.map(s => ({ lat: +s.lat, lng: +s.lng })),
@@ -137,9 +128,16 @@ export function MapaWidget({ height = 400 }) {
             <Marker key={s.id} position={[+s.lat, +s.lng]} icon={tipoIconos[s.tipo] || tipoIconos.otro}>
               <Popup>
                 <div className="text-sm min-w-[160px]">
-                  <div className="font-bold mb-1">{s.nombre_solicitante}</div>
-                  <div className="text-xs text-gray-600 mb-1">{s.descripcion}</div>
-                  <div className="flex gap-1 flex-wrap"><Badge value={s.prioridad} /><Badge value={s.estado} /></div>
+                  <div className="font-bold mb-1">{s.nombre_solicitante || 'Solicitante'}</div>
+                  <div className="text-xs text-gray-500 mb-1 capitalize">{s.tipo}</div>
+                  <div className="text-xs text-gray-600 mb-2">{s.descripcion}</div>
+                  <div className="flex gap-1 flex-wrap mb-2"><Badge value={s.prioridad} /><Badge value={s.estado} /></div>
+                  {s.telefono && (
+                    <a href={`tel:${s.telefono}`}
+                      className="block text-center bg-green-600 text-white text-xs font-semibold rounded-lg py-1.5 hover:bg-green-700">
+                      📞 Contactar
+                    </a>
+                  )}
                 </div>
               </Popup>
             </Marker>
@@ -164,7 +162,9 @@ export function MapaWidget({ height = 400 }) {
       <div className="bg-white border-t border-gray-100 px-3 py-1.5 flex gap-3 text-xs text-gray-400">
         <span>🆘 {sols.length} solicitudes</span>
         <span>🏚️ {edifs.length} edificios</span>
-        {isDemo && <span className="text-yellow-600 ml-1">* demo — añade ubicación al solicitar ayuda</span>}
+        {cargado && !sols.length && !edifs.length && (
+          <span className="text-gray-400 ml-1">Aún no hay registros con ubicación</span>
+        )}
       </div>
     </div>
   );
