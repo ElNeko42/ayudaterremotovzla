@@ -35,18 +35,23 @@ export default function SolicitarAyuda() {
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
+  async function geocodeDireccion(direccion) {
+    const resp = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ve&q=${encodeURIComponent(direccion)}`
+    );
+    const data = await resp.json();
+    return data.length > 0 ? { lat: data[0].lat, lng: data[0].lon } : null;
+  }
+
   async function buscarEnMapa() {
     if (!form.direccion.trim()) { setGeoError('Escribe primero la dirección'); return; }
     setGeoError('');
     setGeoLoading(true);
     try {
-      const resp = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ve&q=${encodeURIComponent(form.direccion)}`
-      );
-      const data = await resp.json();
-      if (data.length > 0) {
-        set('lat', data[0].lat);
-        set('lng', data[0].lon);
+      const found = await geocodeDireccion(form.direccion);
+      if (found) {
+        set('lat', found.lat);
+        set('lng', found.lng);
       } else {
         setGeoError('No se encontró la dirección exacta. Ajusta el punto manualmente en el mapa.');
         setForm(f => ({ ...f, lat: f.lat || CENTRO_DEFECTO.lat, lng: f.lng || CENTRO_DEFECTO.lng }));
@@ -66,7 +71,13 @@ export default function SolicitarAyuda() {
     setError('');
     setLoading(true);
     try {
-      const { data } = await api.post('/solicitudes', form);
+      let payload = form;
+      if (!payload.lat) {
+        const found = await geocodeDireccion(payload.direccion).catch(() => null);
+        const coords = found || CENTRO_DEFECTO;
+        payload = { ...payload, lat: coords.lat, lng: coords.lng };
+      }
+      const { data } = await api.post('/solicitudes', payload);
       setEnviado(data);
     } catch (err) {
       setError(err.response?.data?.error || 'Error al enviar. Intenta de nuevo.');

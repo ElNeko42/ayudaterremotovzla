@@ -34,6 +34,10 @@ const leyenda = [
   { color: '#f59e0b', emoji: '🍞', label: 'Alimentos' },
   { color: '#3b82f6', emoji: '💊', label: 'Medicamentos' },
   { color: '#8b5cf6', emoji: '🏕️', label: 'Refugio' },
+  { color: '#06b6d4', emoji: '💧', label: 'Agua potable' },
+  { color: '#ec4899', emoji: '👕', label: 'Ropa' },
+  { color: '#78716c', emoji: '🔧', label: 'Herramientas' },
+  { color: '#6b7280', emoji: '📦', label: 'Otro' },
 ];
 
 function FitBounds({ points }) {

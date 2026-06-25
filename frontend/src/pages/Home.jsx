@@ -36,10 +36,8 @@ export default function Home() {
 
       {/* Stats */}
       {!loading && stats && (
-        <div className="grid grid-cols-3 gap-3 mb-5">
-          <StatCard icon="🆘" label="Solicitudes críticas"  value={stats.solicitudes?.criticas}   color="text-red-600" />
-          <StatCard icon="📋" label="Pendientes"            value={stats.solicitudes?.pendientes}  color="text-orange-600" />
-          <StatCard icon="✅" label="Atendidas"             value={stats.solicitudes?.atendidas}   color="text-green-600" />
+        <div className="mb-5">
+          <StatCard icon="🆘" label="Solicitudes"  value={stats.solicitudes?.total}  color="text-red-600" />
         </div>
       )}
 

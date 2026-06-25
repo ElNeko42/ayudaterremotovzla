@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import VE from 'country-flag-icons/react/3x2/VE';
 
 const links = [
   { to: '/', label: 'Inicio' },
@@ -20,7 +19,7 @@ export default function Navbar() {
       <div className="max-w-5xl mx-auto px-4">
         <div className="flex items-center justify-between h-14">
           <Link to="/" className="flex items-center gap-2 font-bold text-lg leading-tight">
-            <VE className="w-8 rounded-sm shadow-sm shrink-0" title="Venezuela" />
+            <img src="/206713.png" alt="Venezuela" className="w-8 h-8 rounded-sm shadow-sm shrink-0 object-cover" />
             <span>AyudaTerremotoVzla</span>
           </Link>
           {/* Desktop nav */}
