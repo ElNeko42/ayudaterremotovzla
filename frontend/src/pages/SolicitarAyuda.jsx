@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import api from '../api';
+import LocationPicker from '../components/LocationPicker';
+
+const CENTRO_DEFECTO = { lat: 10.4806, lng: -66.9036 }; // Caracas
 
 const tipos = [
   { value: 'alimentos', label: '🍞 Alimentos', desc: 'Comida, agua, leche' },
@@ -17,16 +20,45 @@ export default function SolicitarAyuda() {
   const [form, setForm] = useState({
     tipo: '', prioridad: 'media', nombre_solicitante: '', telefono: '',
     direccion: '', zona_id: '', descripcion: '', cantidad_personas: 1,
+    lat: null, lng: null,
   });
   const [enviado, setEnviado] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [mapaVisible, setMapaVisible] = useState(false);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError] = useState('');
 
   useEffect(() => {
     api.get('/zonas').then(r => setZonas(r.data)).catch(() => {});
   }, []);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  async function buscarEnMapa() {
+    if (!form.direccion.trim()) { setGeoError('Escribe primero la dirección'); return; }
+    setGeoError('');
+    setGeoLoading(true);
+    try {
+      const resp = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ve&q=${encodeURIComponent(form.direccion)}`
+      );
+      const data = await resp.json();
+      if (data.length > 0) {
+        set('lat', data[0].lat);
+        set('lng', data[0].lon);
+      } else {
+        setGeoError('No se encontró la dirección exacta. Ajusta el punto manualmente en el mapa.');
+        setForm(f => ({ ...f, lat: f.lat || CENTRO_DEFECTO.lat, lng: f.lng || CENTRO_DEFECTO.lng }));
+      }
+    } catch {
+      setGeoError('No se pudo buscar la dirección. Puedes marcar el punto manualmente en el mapa.');
+      setForm(f => ({ ...f, lat: f.lat || CENTRO_DEFECTO.lat, lng: f.lng || CENTRO_DEFECTO.lng }));
+    } finally {
+      setGeoLoading(false);
+      setMapaVisible(true);
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -50,7 +82,7 @@ export default function SolicitarAyuda() {
         <h1 className="text-2xl font-bold text-green-700 mb-2">¡Solicitud registrada!</h1>
         <p className="text-gray-600 mb-2">{enviado.mensaje}</p>
         <p className="text-sm text-gray-500 mb-6">ID: <code className="bg-gray-100 px-2 py-0.5 rounded">{enviado.solicitud?.id?.slice(0, 8)}...</code></p>
-        <button onClick={() => { setEnviado(null); setForm({ tipo: '', prioridad: 'media', nombre_solicitante: '', telefono: '', direccion: '', zona_id: '', descripcion: '', cantidad_personas: 1 }); }}
+        <button onClick={() => { setEnviado(null); setMapaVisible(false); setGeoError(''); setForm({ tipo: '', prioridad: 'media', nombre_solicitante: '', telefono: '', direccion: '', zona_id: '', descripcion: '', cantidad_personas: 1, lat: null, lng: null }); }}
           className="bg-red-600 text-white px-6 py-2 rounded-xl font-medium hover:bg-red-700">
           Nueva solicitud
         </button>
@@ -130,9 +162,28 @@ export default function SolicitarAyuda() {
         {/* Dirección */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Dirección *</label>
-          <input type="text" required placeholder="Calle, edificio, sector..." value={form.direccion}
-            onChange={e => set('direccion', e.target.value)}
-            className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-red-500" />
+          <div className="flex gap-2">
+            <input type="text" required placeholder="Calle, edificio, sector..." value={form.direccion}
+              onChange={e => set('direccion', e.target.value)}
+              className="flex-1 border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-red-500" />
+            <button type="button" onClick={buscarEnMapa} disabled={geoLoading}
+              className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium px-3 rounded-xl border border-gray-300 disabled:opacity-50">
+              {geoLoading ? '...' : '📍 Buscar en mapa'}
+            </button>
+          </div>
+
+          {geoError && <div className="text-amber-700 text-xs bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mt-2">{geoError}</div>}
+
+          {mapaVisible && (
+            <div className="mt-2">
+              <LocationPicker
+                lat={form.lat ?? CENTRO_DEFECTO.lat}
+                lng={form.lng ?? CENTRO_DEFECTO.lng}
+                onChange={(lat, lng) => setForm(f => ({ ...f, lat, lng }))}
+              />
+              <p className="text-xs text-gray-500 mt-1">Arrastra el marcador 📍 o toca el mapa para ajustar el punto exacto.</p>
+            </div>
+          )}
         </div>
 
         {/* Personas */}
